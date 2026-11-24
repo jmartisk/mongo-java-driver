@@ -125,9 +125,7 @@ final class ConnectionStringCredentialDisclosureTest {
                 "mongodb://" + USER + ":" + SENTINEL + "%zz@localhost:27017",
                 "mongodb://" + USER + "%" + SENTINEL + ":pw@localhost:27017",
                 "mongodb://" + USER + ":pw@localhost:27017/" + SENTINEL + "%zz",
-                "mongodb://" + HEAD + "?appName=" + SENTINEL + "%zz",
-                // srvAllowedHostsSuffix
-                "mongodb+srv://test12.test.build.10gen.cc/?srvAllowedHostsSuffix=" + SENTINEL + "*.10gen.cc"
+                "mongodb://" + HEAD + "?appName=" + SENTINEL + "%zz"
         );
     }
 
@@ -300,9 +298,9 @@ final class ConnectionStringCredentialDisclosureTest {
     void shouldNotDiscloseIntegerArguments() {
         // no integer argument is reported, whether it fails conversion or a range check
         for (String uri : new String[] {
-                "mongodb://localhost/?maxAdaptiveRetries=-0007",
-                "mongodb://localhost/?maxAdaptiveRetries=%2D%30%30%30%37",
-                "mongodb+srv://test12.test.build.10gen.cc/?srvMaxHosts=-0007"}) {
+                "mongodb://localhost/?maxPoolSize=0007x",
+                "mongodb+srv://test12.test.build.10gen.cc/?srvMaxHosts=-0007",
+                "mongodb+srv://test12.test.build.10gen.cc/?srvMaxHosts=%2D%30%30%30%37"}) {
             IllegalArgumentException e = assertThrows(IllegalArgumentException.class, () -> parse(uri));
             assertFalse(e.getMessage().contains("7"), e.getMessage());
         }

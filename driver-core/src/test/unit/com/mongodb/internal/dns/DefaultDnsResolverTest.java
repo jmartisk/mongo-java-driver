@@ -71,10 +71,11 @@ public class DefaultDnsResolverTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"[fe80::1]", "not@host.name", "with space", "evil.com:27017,valid.build.10gen.cc",
-            "evil.com/valid.build.10gen.cc"})
+    @ValueSource(strings = {"[fe80::1]", "not@host.name", "with space", "evil.com:27017,valid.test.build.10gen.cc",
+            "evil.com/valid.test.build.10gen.cc"})
     public void shouldRejectMalformedHostname(final String badHostname) {
-        DefaultDnsResolver resolver = resolverReturning("valid.build.10gen.cc", badHostname);
+        // the first target must share the domain of TEST_HOST, so that only the malformed target is rejected
+        DefaultDnsResolver resolver = resolverReturning("valid.test.build.10gen.cc", badHostname);
         MongoConfigurationException e = assertThrows(MongoConfigurationException.class, () ->
                 resolver.resolveHostFromSrvRecords(TEST_HOST, "mongodb"));
         Throwable cause = e.getCause();
